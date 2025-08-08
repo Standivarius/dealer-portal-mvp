@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  </head>
+  <body>
+    <nav class="navbar navbar-light bg-light">
+      <div class="container">
+        <span class="navbar-brand">Dealer Portal</span>
+        <div>
+          <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary btn-sm">Logout</a>
+        </div>
+      </div>
+    </nav>
+    <div class="container mt-4">
+      <div class="row mb-3">
+        <div class="col-md-8">
+          <form method="get" class="row g-2">
+            <div class="col-auto">
+              <select name="brand" class="form-select">
+                <option value="">All brands</option>
+                {% for b in brands %}
+                <option value="{{ b }}" {% if request.args.get('brand') == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-auto">
+              <select name="category" class="form-select">
+                <option value="">All categories</option>
+                {% for c in categories %}
+                <option value="{{ c }}" {% if request.args.get('category') == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-auto">
+              <input name="sku" class="form-control" placeholder="SKU" value="{{ request.args.get('sku','') }}">
+            </div>
+            <div class="col-auto">
+              <select name="is_live" class="form-select">
+                <option value="">Any live</option>
+                <option value="true" {% if request.args.get('is_live') == 'true' %}selected{% endif %}>Live</option>
+                <option value="false" {% if request.args.get('is_live') == 'false' %}selected{% endif %}>Not live</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary">Filter</button>
+            </div>
+            <div class="col-auto">
+              {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('export', **request.args) }}" class="btn btn-success">Download Excel</a>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+        <div class="col-md-4 text-end">
+          {% if current_user.role == 'admin' %}
+          <form action="{{ url_for('import_file') }}" method="post" enctype="multipart/form-data" class="d-inline">
+            <input type="file" name="file" required>
+            <button class="btn btn-secondary">Import Excel</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>RRP (GBP)</th>
+            <th>Live</th>
+            <th>Country</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td>{{ p.sku }}</td>
+            <td>{{ p.brand }}</td>
+            <td>{{ p.category }}</td>
+            <td>£{{ '%.2f'|format(p.rrp or 0) }}</td>
+            <td>{{ 'Yes' if p.is_live else 'No' }}</td>
+            <td>{{ p.country_of_origin }}</td>
+            <td>{{ p.description }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7">No products</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    </div>
+  </body>
+</html>
